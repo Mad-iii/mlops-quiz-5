@@ -65,14 +65,16 @@ def evaluate_models(baseline_path, candidate_path):
         predictions = model.predict(X_test)
         probabilities = model.predict_proba(X_test)[:, 1]
         scores[name] = {
-            "accuracy": accuracy_score(y_test, predictions),
-            "precision": precision_score(y_test, predictions),
-            "recall": recall_score(y_test, predictions),
-            "f1": f1_score(y_test, predictions),
-            "roc_auc": roc_auc_score(y_test, probabilities),
+            "accuracy": float(accuracy_score(y_test, predictions)),
+            "precision": float(precision_score(y_test, predictions)),
+            "recall": float(recall_score(y_test, predictions)),
+            "f1": float(f1_score(y_test, predictions)),
+            "roc_auc": float(roc_auc_score(y_test, probabilities)),
         }
         metrics = ", ".join(f"{metric}={value:.4f}" for metric, value in scores[name].items())
         print(f"{name}: {metrics}")
     best = max(scores, key=lambda name: scores[name]["roc_auc"])
     print(f"Best model by ROC AUC: {best}")
     print("Evaluation complete.")
+    # Returned (not only printed) so the comparison is stored as the task's XCom and shows in the UI.
+    return {"best": best, "selected_by": "roc_auc", "test_rows": int(len(y_test)), "scores": scores}
